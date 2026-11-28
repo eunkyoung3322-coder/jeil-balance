@@ -415,8 +415,8 @@ function fbApplyRemote(remote){
       var localChanged=false;
       Object.keys(rMap).forEach(function(sk){
         var rec=rMap[sk];if(!rec)return;
-        var k=(rec.dong||"")+"-"+(rec.ho||"");
-        if(k==="-")k=sk;
+        var k=makeKey(rec.dong,rec.ho,rec.name)||sk;
+        if(!k)return;
         if(!cur[k]||(rec.t||0)>(cur[k].t||0)){cur[k]=rec;localChanged=true;}
       });
       if(localChanged){try{localStorage.setItem(lKey,JSON.stringify(cur))}catch(e){}}
