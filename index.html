@@ -337,11 +337,19 @@ tr.foot td{height:auto;padding:14px 15px;background:#fdfaf2;border-top:1.5px sol
   var wDong=$("wDong"),wHo=$("wHo"),wName=$("wName"),wPhone=$("wPhone"),wPayDate=$("wPayDate");
   var hhSearch=$("hhSearch"),hhList=$("hhList"),hhListBtn=$("hhListBtn"),hhNewBtn=$("hhNewBtn"),hhStat=$("hhStat"),hhCount=$("hhCount");
   var APT_META_KEY="balance_apts_v1";
-  var DEFAULT_APTS=[{id:"jinju",name:"진주부영"},{id:"jeju",name:"제주부영"}];
+  var DEFAULT_APTS=[{id:"jinju",name:"진주부영"},{id:"jeju",name:"제주부영"},{id:"yeongju",name:"영주부영"}];
   function loadApts(){
     try{
       var s=JSON.parse(localStorage.getItem(APT_META_KEY)||"null");
-      if(s&&Array.isArray(s.list)&&s.list.length)return s;
+      if(s&&Array.isArray(s.list)&&s.list.length){
+        if(!s.list.some(function(x){return x.id==="yeongju"||x.name==="영주부영"})){
+          var ji=s.list.findIndex(function(x){return x.id==="jeju"||x.name==="제주부영"});
+          var yj={id:"yeongju",name:"영주부영"};
+          if(ji>=0)s.list.splice(ji+1,0,yj);else s.list.push(yj);
+          try{localStorage.setItem(APT_META_KEY,JSON.stringify(s))}catch(ex){}
+        }
+        return s;
+      }
     }catch(e){}
     return {active:"jinju",list:DEFAULT_APTS.map(function(x){return Object.assign({},x)})};
   }
@@ -620,6 +628,10 @@ function updateCount(db){
   var saveTimer=null;
   function scheduleSave(){
     if(loading)return;
+    var k=makeKey(wDong.value,wHo.value,wName.value);
+    if(!k)return;
+    var db=loadDB();
+    if(!db[k])return;
     clearTimeout(saveTimer);
     saveTimer=setTimeout(saveCurrentHH,200);
   }
