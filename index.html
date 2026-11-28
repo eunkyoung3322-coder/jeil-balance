@@ -955,10 +955,20 @@ function updateCount(db){
     if(f&&f!==wPayDate.value){wPayDate.value=f;scheduleSave()}
   }
   wPayDate.addEventListener("input",scheduleSave);
-  wLoanBank.addEventListener("input",scheduleSave);
+  function findBankLoanItem(){
+    return items.find(function(x){return x.noSign||x.l==="은행대출금"});
+  }
+  wLoanBank.addEventListener("input",function(){
+    var bl=findBankLoanItem();
+    if(bl){bl.bVal=wLoanBank.value;if(bl.bi)bl.bi.value=wLoanBank.value;saveItems();}
+    scheduleSave();
+  });
   wLoanAmt.addEventListener("input",function(){
     var d=wLoanAmt.value.replace(/[^0-9]/g,"");
-    wLoanAmt.value=d?fmt(parseInt(d,10)):"";
+    var num=d?parseInt(d,10):0;
+    wLoanAmt.value=num?fmt(num):"";
+    var bl=findBankLoanItem();
+    if(bl){bl.v=num;if(bl.inp)bl.inp.value=num?fmt(num):"";calc();saveItems();}
     scheduleSave();
   });
   wPayDate.addEventListener("blur",applyPayDateFormat);
