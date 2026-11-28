@@ -37,6 +37,13 @@ main{max-width:520px;margin:0 auto;padding:14px 12px 40px}
 .paydate-sub{display:block;font-size:12.5px;font-weight:600;color:#334155;margin-top:3px}
 .paydate-inp{width:170px;max-width:48%;border:0;border-bottom:1.5px solid var(--line);border-radius:0;padding:4px 2px;font:inherit;font-size:14.5px;font-weight:700;color:var(--navy);text-align:right;background:transparent}
 .paydate-inp:focus{outline:none;border-bottom-color:var(--navy)}
+.loan-bar{display:grid;grid-template-columns:1fr 1.2fr;gap:10px 14px;background:#fff;border:1.5px solid var(--navy);border-left:5px solid #c99e3a;border-radius:10px;padding:10px 13px;margin-bottom:10px;box-shadow:0 2px 8px rgba(7,61,108,.05)}
+.loan-col label{display:block;font-size:11.5px;font-weight:700;color:var(--navy);margin-bottom:3px}
+.loan-col input{width:100%;border:0;border-bottom:1.5px solid var(--line);border-radius:0;padding:4px 2px;font:inherit;font-size:14px;font-weight:700;color:var(--ink);background:transparent}
+.loan-col input:focus{outline:none;border-bottom-color:var(--navy)}
+.loan-amt-wrap{display:flex;align-items:center;gap:4px}
+.loan-amt-wrap input{text-align:right;font-variant-numeric:tabular-nums}
+.loan-amt-wrap span{font-size:13px;font-weight:700;color:var(--navy)}
 .who{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:8px 10px;align-items:end;background:#fff;border:1.5px solid var(--navy);border-radius:10px;padding:11px 13px;margin-bottom:10px;box-shadow:0 2px 8px rgba(7,61,108,.05)}
 .who-ph{grid-column:1 / 3}
 .who-go{border:0;background:var(--navy);color:#fff;border-radius:7px;padding:0 10px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;height:32px}
@@ -105,8 +112,8 @@ tr.foot td{height:auto;padding:14px 15px;background:#fdfaf2;border-top:1.5px sol
 .sync-pill.on{background:rgba(21,128,61,.35);border-color:rgba(134,239,172,.5);color:#dcfce7}
 .sync-pill.err{background:rgba(185,28,28,.35);border-color:rgba(252,165,165,.5);color:#fee2e2}
 .apt-add{border:1px solid rgba(230,200,122,.7);background:rgba(255,255,255,.12);color:#fff;border-radius:7px;padding:5px 11px;font:inherit;font-size:12px;font-weight:700;line-height:1.25;letter-spacing:-.02em;text-align:center;word-break:keep-all;white-space:nowrap;cursor:pointer;flex-shrink:0}
-.apt-tabs{display:flex;flex-wrap:wrap;gap:6px}
-.apt-tab{display:inline-flex;align-items:center;gap:5px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.1);color:#e2ebf6;border-radius:8px;padding:6px 11px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.apt-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.apt-tab{display:inline-flex;align-items:center;justify-content:center;gap:3px;min-width:0;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.1);color:#e2ebf6;border-radius:8px;padding:6px 4px;font:inherit;font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer}
 .apt-tab.active{background:#fff;color:#073d6c;border-color:#fff;font-weight:800}
 .apt-cnt{font-size:11px;opacity:.85;font-weight:600}
 .apt-del{border:0;background:transparent;color:inherit;opacity:.6;font-size:13px;cursor:pointer;padding:0 0 0 2px;line-height:1}
@@ -217,6 +224,16 @@ tr.foot td{height:auto;padding:14px 15px;background:#fdfaf2;border-top:1.5px sol
   <button type="button" class="who-go" id="whoGoBtn" title="동·호수, 성함 또는 전화번호로 바로 찾기">찾기 ↵</button>
 </div>
 <div class="who-sug" id="whoSug"></div>
+<div class="loan-bar">
+  <div class="loan-col">
+    <label for="wLoanBank">🏦 대출은행</label>
+    <input id="wLoanBank" placeholder="예) 농협 / 우리은행" autocomplete="off">
+  </div>
+  <div class="loan-col">
+    <label for="wLoanAmt">대출금</label>
+    <div class="loan-amt-wrap"><input id="wLoanAmt" inputmode="numeric" placeholder="0" autocomplete="off"><span>원</span></div>
+  </div>
+</div>
 <div class="paydate-bar">
   <div class="paydate-lbl">📅 분양 잔금 납부일<span class="paydate-sub">(전세자금대출상환 및 신규대출 실행일)</span></div>
   <input class="paydate-inp" id="wPayDate" placeholder="예) 12.10" autocomplete="off">
@@ -334,7 +351,7 @@ tr.foot td{height:auto;padding:14px 15px;background:#fdfaf2;border-top:1.5px sol
   function korean(n){var a=Math.abs(n);if(!a)return "";var e=Math.floor(a/1e8),m=Math.floor(a%1e8/1e4),r=a%1e4,p=[];
     if(e)p.push(fmt(e)+"억");if(m)p.push(fmt(m)+"만");if(r)p.push(fmt(r));return p.join(" ")+"원"}
   var tb1=$("rows1"),tb2=$("rows2");
-  var wDong=$("wDong"),wHo=$("wHo"),wName=$("wName"),wPhone=$("wPhone"),wPayDate=$("wPayDate");
+  var wDong=$("wDong"),wHo=$("wHo"),wName=$("wName"),wPhone=$("wPhone"),wPayDate=$("wPayDate"),wLoanBank=$("wLoanBank"),wLoanAmt=$("wLoanAmt");
   var hhSearch=$("hhSearch"),hhList=$("hhList"),hhListBtn=$("hhListBtn"),hhNewBtn=$("hhNewBtn"),hhStat=$("hhStat"),hhCount=$("hhCount");
   var APT_META_KEY="balance_apts_v1";
   var DEFAULT_APTS=[{id:"jinju",name:"진주부영"},{id:"jeju",name:"제주부영"},{id:"yeongju",name:"영주부영"}];
@@ -603,6 +620,8 @@ function updateCount(db){
       name:wName.value.trim(),
       phone:wPhone.value.trim(),
       payDate:wPayDate.value.trim(),
+      loanBank:wLoanBank.value.trim(),
+      loanAmt:wLoanAmt.value.trim(),
       items:items.map(function(i){return{l:i.l,s:i.s,v:i.v||0,b:i.b?1:0,ph:i.ph||"",ph2:i.ph2||"",bVal:i.bVal||"",acVal:i.acVal||"",c:i.c?1:0,sec:i.sec||2,reg:i.reg?1:0,noSign:i.noSign?1:0,auto:i.auto?1:0}}),
       t:Date.now()
     };
@@ -645,6 +664,8 @@ function updateCount(db){
     wName.value=rec.name||"";
     wPhone.value=rec.phone||"";
     if(rec.payDate!==undefined)wPayDate.value=rec.payDate||"";
+    wLoanBank.value=rec.loanBank||"";
+    wLoanAmt.value=rec.loanAmt||"";
     if(Array.isArray(rec.items)&&rec.items.length){
       items=rec.items.map(function(x){return Object.assign({},x)});
     }else{
@@ -846,7 +867,7 @@ function updateCount(db){
   };
   hhNewBtn.onclick=function(){whoSug.classList.remove("open");
     loading=true;clearTimeout(saveTimer);
-    currentKey=null;wDong.value="";wHo.value="";wName.value="";wPhone.value="";hhSearch.value="";
+    currentKey=null;wDong.value="";wHo.value="";wName.value="";wPhone.value="";wLoanBank.value="";wLoanAmt.value="";hhSearch.value="";
     items=DEFAULT_ITEMS.map(function(x){return Object.assign({},x)});
     renderAllRows();
     hhStat.textContent="새 세대 입력 준비됨 (작성 시 자동 저장)";
@@ -934,6 +955,12 @@ function updateCount(db){
     if(f&&f!==wPayDate.value){wPayDate.value=f;scheduleSave()}
   }
   wPayDate.addEventListener("input",scheduleSave);
+  wLoanBank.addEventListener("input",scheduleSave);
+  wLoanAmt.addEventListener("input",function(){
+    var d=wLoanAmt.value.replace(/[^0-9]/g,"");
+    wLoanAmt.value=d?fmt(parseInt(d,10)):"";
+    scheduleSave();
+  });
   wPayDate.addEventListener("blur",applyPayDateFormat);
   wPayDate.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();applyPayDateFormat();wPayDate.blur()}});
 
