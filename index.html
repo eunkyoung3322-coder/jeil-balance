@@ -291,6 +291,11 @@ tr.foot td{height:auto;padding:14px 15px;background:#fdfaf2;border-top:1.5px sol
         <tbody id="hhModalBody"></tbody>
       </table>
     </div>
+    <div style="padding:9px 12px;background:#f5f8fc;border-top:1px solid var(--line);display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <button type="button" class="hh-btn" id="hhBackupOutBtn" style="flex:1;padding:8px">📤 전체 백업 내보내기</button>
+      <button type="button" class="hh-btn pri" id="hhBackupInBtn" style="flex:1;padding:8px">📥 합쳐서 불러오기</button>
+      <input type="file" id="hhBackupFile" accept=".json,application/json" style="display:none">
+    </div>
   </div>
 </div>
 </main>
@@ -668,6 +673,59 @@ tr.foot td{height:auto;padding:14px 15px;background:#fdfaf2;border-top:1.5px sol
     var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=getActiveApt().name+"_전체세대_잔금리스트.csv";
     document.body.appendChild(a);a.click();
     setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000);
+  };
+  $("hhBackupOutBtn").onclick=function(){
+    var data={};
+    aptState.list.forEach(function(ap){
+      try{data[ap.id]=JSON.parse(localStorage.getItem("balance_hh_apt_"+ap.id)||"{}")||{}}catch(e){data[ap.id]={}}
+    });
+    var payload={v:1,exportedAt:new Date().toISOString(),apts:aptState.list,data:data};
+    var now=new Date(),ds=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
+    var fname="제일법무사_전체세대백업_"+ds+".json";
+    var blob=new Blob([JSON.stringify(payload)],{type:"application/json;charset=utf-8"});
+    var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fname;
+    document.body.appendChild(a);a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000);
+    hhStat.textContent="✓ "+fname+" 백업 파일이 저장되었어요";
+  };
+  $("hhBackupInBtn").onclick=function(){$("hhBackupFile").click()};
+  $("hhBackupFile").onchange=function(e){
+    var file=e.target.files&&e.target.files[0];
+    if(!file)return;
+    var rd=new FileReader();
+    rd.onload=function(){
+      try{
+        var p=JSON.parse(rd.result);
+        if(!p||!Array.isArray(p.apts)||!p.data)throw new Error("invalid");
+        var added=0,updated=0;
+        p.apts.forEach(function(ap){
+          if(!ap||!ap.id||!ap.name)return;
+          var target=aptState.list.find(function(x){return x.id===ap.id||x.name===ap.name});
+          if(!target){target={id:ap.id,name:ap.name};aptState.list.push(target)}
+          var cur={};
+          try{cur=JSON.parse(localStorage.getItem("balance_hh_apt_"+target.id)||"{}")||{}}catch(ex){cur={}}
+          var incoming=p.data[ap.id]||{};
+          Object.keys(incoming).forEach(function(k){
+            var rec=incoming[k];
+            if(!rec)return;
+            if(!cur[k]){cur[k]=rec;added++}
+            else if((rec.t||0)>(cur[k].t||0)){cur[k]=rec;updated++}
+          });
+          try{localStorage.setItem("balance_hh_apt_"+target.id,JSON.stringify(cur))}catch(ex){}
+        });
+        saveApts(aptState);
+        renderAptTabs();
+        updateCount(loadDB());
+        renderModalList();
+        var msg="✓ 불러오기 완료! 새로 추가 "+added+"세대, 최신 반영 "+updated+"세대";
+        hhStat.textContent=msg;
+        alert(msg);
+      }catch(err){
+        alert("올바른 제일법무사 백업(.json) 파일이 아니에요.");
+      }
+      e.target.value="";
+    };
+    rd.readAsText(file,"utf-8");
   };
   hhNewBtn.onclick=function(){whoSug.classList.remove("open");
     loading=true;clearTimeout(saveTimer);
