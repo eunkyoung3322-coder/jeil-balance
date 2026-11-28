@@ -615,7 +615,7 @@ function updateCount(db){
     }
     var recSnap=snapshotHH();db[k]=recSnap;
     currentKey=k;
-    saveDB(db);fbPushRec(aptState.cur,k,recSnap);
+    saveDB(db);fbPushRec(getActiveApt().id,k,recSnap);
     updateCount(db);
     var label=[wDong.value.trim(),wHo.value.trim(),wName.value.trim()].filter(Boolean).join(" ");
     hhStat.textContent="✓ "+label+" 자동 저장됨";
@@ -801,7 +801,7 @@ function updateCount(db){
       ob.onclick=function(){loadHHRecord(k,r);hhModalBg.classList.remove("open")};
       var dbBtn=document.createElement("button");dbBtn.type="button";dbBtn.className="del-btn";dbBtn.textContent="삭제";
       dbBtn.onclick=function(){
-        var db2=loadDB();delete db2[k];saveDB(db2);fbDeleteRec(aptState.cur,k);updateCount(db2);
+        var db2=loadDB();delete db2[k];saveDB(db2);fbDeleteRec(getActiveApt().id,k);updateCount(db2);
         if(currentKey===k)currentKey=null;
         renderModalList();
       };
