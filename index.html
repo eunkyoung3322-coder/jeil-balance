@@ -239,12 +239,12 @@ tr.foot td{height:auto;padding:14px 15px;background:#fdfaf2;border-top:1.5px sol
   <input class="paydate-inp" id="wPayDate" placeholder="예) 12.10" autocomplete="off">
 </div>
 <table>
-<thead><tr><th>내용</th><th>금액(원)</th></tr></thead>
+<thead><tr><th>분양내용</th><th>금액(원)</th></tr></thead>
 <tbody id="rows1"></tbody>
 <tr class="sum"><td><input class="cn tl" id="sub1Name" value="분양잔금 소계" aria-label="소계 이름" style="font-weight:700"></td><td class="r" id="sub1">0원</td></tr>
 </table>
 <table>
-<thead><tr><th>내용</th><th>금액(원)</th></tr></thead>
+<thead><tr><th>잔금및대출,상환내용</th><th>금액(원)</th></tr></thead>
 <tbody id="rows2"></tbody>
 <tr class="sum"><td id="sum2Label">계 (1+2+3-4)</td><td class="r" id="total">0원</td></tr>
 <tr class="res"><td id="resLabel" class="lab">본인 준비금액<br>또는<br>남은금액</td><td class="r" id="result">0원<span class="kr" id="kr"></span></td></tr>
@@ -1311,7 +1311,7 @@ function updateCount(db){
     c.save();c.beginPath();c.roundRect(pad,y,cw,t1H,10);c.clip();
     c.fillStyle="#073d6c";c.fillRect(pad,y,cw,t1Hdr);
     c.fillStyle="#ffffff";c.font="700 14.5px "+ff;
-    c.textAlign="left";c.fillText("내용",pad+14,y+22);
+    c.textAlign="left";c.fillText("분양내용",pad+14,y+22);
     c.textAlign="right";c.fillText("금액(원)",pad+cw-14,y+22);
     var ry=y+t1Hdr;
     sec1.forEach(function(x){
@@ -1336,7 +1336,7 @@ function updateCount(db){
     c.save();c.beginPath();c.roundRect(pad,y,cw,t2H,10);c.clip();
     c.fillStyle="#073d6c";c.fillRect(pad,y,cw,t2Hdr);
     c.fillStyle="#ffffff";c.font="700 14.5px "+ff;
-    c.textAlign="left";c.fillText("내용",pad+14,y+22);
+    c.textAlign="left";c.fillText("잔금및대출,상환내용",pad+14,y+22);
     c.textAlign="right";c.fillText("금액(원)",pad+cw-14,y+22);
     ry=y+t2Hdr;
     sec2.forEach(function(x,idx){
