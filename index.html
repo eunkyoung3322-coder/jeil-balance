@@ -344,7 +344,17 @@ tr.foot td{height:auto;padding:14px 15px;background:#fdfaf2;border-top:1.5px sol
     {l:"이전등기비용",s:1,v:0,sec:2,reg:1},
     {l:"은행대출금",s:-1,v:0,b:1,ph:"(은행)",noSign:1,sec:2}
   ];
-  var items=DEFAULT_ITEMS.map(function(x){return Object.assign({},x)});
+  // 진주부영은 할인액·수선비할인액 항목을 쓰지 않는다 (제주·영주·추가 단지는 그대로)
+  var JINJU_HIDE_LABELS=["할인액","수선비할인액"];
+  function isHiddenItemLabel(lbl){return JINJU_HIDE_LABELS.indexOf(lbl)>=0}
+  function getDefaultItems(aptId){
+    var id=aptId||(typeof aptState!=="undefined"&&aptState&&aptState.active)||"jinju";
+    return DEFAULT_ITEMS.filter(function(x){
+      if(id==="jinju"&&isHiddenItemLabel(x.l))return false;
+      return true;
+    }).map(function(x){return Object.assign({},x)});
+  }
+  var items=[];
   var $=function(i){return document.getElementById(i)};
   function fmt(n){return n.toLocaleString("ko-KR")}
   function won(n){return (n<0?"−":"")+fmt(Math.abs(n))+"원"}
@@ -387,6 +397,7 @@ tr.foot td{height:auto;padding:14px 15px;background:#fdfaf2;border-top:1.5px sol
   var HH_KEY="balance_hh_apt_"+getActiveApt().id;
   var currentKey=null;
   var loading=false;
+  items=getDefaultItems();
 
   function normDong(s){return (s||"").trim().replace(/\s+/g,"").replace(/동$/,"")}
   function normHo(s){return (s||"").trim().replace(/\s+/g,"").replace(/호$/,"")}
@@ -667,9 +678,14 @@ function updateCount(db){
     wLoanBank.value=rec.loanBank||"";
     wLoanAmt.value=rec.loanAmt||"";
     if(Array.isArray(rec.items)&&rec.items.length){
-      items=rec.items.map(function(x){return Object.assign({},x)});
+      var loaded=rec.items.map(function(x){return Object.assign({},x)});
+      // 진주부영은 예전에 저장된 세대라도 금액이 비어 있는 할인액·수선비할인액 줄은 감춘다
+      if(getActiveApt().id==="jinju"){
+        loaded=loaded.filter(function(x){return !(isHiddenItemLabel(x.l)&&!(x.v))});
+      }
+      items=loaded;
     }else{
-      items=DEFAULT_ITEMS.map(function(x){return Object.assign({},x)});
+      items=getDefaultItems();
     }
     renderAllRows();
     var label=[rec.dong,rec.ho,rec.name].filter(Boolean).join(" ");
@@ -868,7 +884,7 @@ function updateCount(db){
   hhNewBtn.onclick=function(){whoSug.classList.remove("open");
     loading=true;clearTimeout(saveTimer);
     currentKey=null;wDong.value="";wHo.value="";wName.value="";wPhone.value="";wLoanBank.value="";wLoanAmt.value="";hhSearch.value="";
-    items=DEFAULT_ITEMS.map(function(x){return Object.assign({},x)});
+    items=getDefaultItems();
     renderAllRows();
     hhStat.textContent="새 세대 입력 준비됨 (작성 시 자동 저장)";
     hhList.classList.remove("open");
@@ -983,16 +999,23 @@ function updateCount(db){
 
   try{var raw2=JSON.parse(localStorage.getItem("balance_items")||"null");
     if(raw2&&raw2.v===5&&Array.isArray(raw2.list)){
-      var stdIdx=0;
-      raw2.list.forEach(function(o){
-        if(o.c){
-          var ci={l:o.l,s:o.s,v:0,c:1,sec:o.sec||2};
-          var bIdx=items.findIndex(function(x){return x.reg});
-          if(bIdx>=0)items.splice(bIdx,0,ci);else items.push(ci);
-        }else if(stdIdx<items.length){
-          while(stdIdx<items.length&&items[stdIdx].c)stdIdx++;
-          if(stdIdx<items.length){items[stdIdx].l=o.l;items[stdIdx].s=o.s;stdIdx++;}
-        }
+      var savedList=raw2.list.filter(function(o){
+        return !(getActiveApt().id==="jinju"&&isHiddenItemLabel(o.l));
+      });
+      var stdRows=items.filter(function(x){return !x.c});
+      var savedStd=savedList.filter(function(o){return !o.c});
+      // 표 칸 수가 같을 때만 저장된 항목 이름·부호를 살린다(단지마다 표가 달라 칸이 어긋나는 것을 막음)
+      if(savedStd.length===stdRows.length){
+        savedStd.forEach(function(o,i){
+          if(o.l)stdRows[i].l=o.l;
+          if(o.s)stdRows[i].s=o.s;
+        });
+      }
+      savedList.forEach(function(o){
+        if(!o.c)return;
+        var ci={l:o.l,s:o.s,v:0,c:1,sec:o.sec||2};
+        var bIdx=items.findIndex(function(x){return x.reg});
+        if(bIdx>=0)items.splice(bIdx,0,ci);else items.push(ci);
       });
     }}catch(e){}
 
@@ -1038,7 +1061,7 @@ function updateCount(db){
     hhList.classList.remove("open");
     hhSearch.value="";
     wDong.value="";wHo.value="";wName.value="";wPhone.value="";
-    items=DEFAULT_ITEMS.map(function(x){return Object.assign({},x)});
+    items=getDefaultItems(id);
     renderAllRows();
     var db=loadDB();
     updateCount(db);
